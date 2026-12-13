@@ -234,6 +234,28 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    // theme mgmt
+
+    let saved_theme = dir::get_theme().unwrap_or(dir::THEME_DARK);
+
+    main_window
+        .global::<styles>()
+        .set_isDark(saved_theme == dir::THEME_DARK);
+
+    main_window.global::<styles>().on_set_theme({
+        move |is_dark| {
+            let theme = if is_dark {
+                dir::THEME_DARK
+            } else {
+                dir::THEME_LIGHT
+            };
+
+            if let Err(e) = dir::set_theme(theme) {
+                eprintln!("theme save borked: {e}");
+            }
+        }
+    });
+
     // window controls
 
     let window_state = main_window.global::<WindowState>();

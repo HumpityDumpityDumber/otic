@@ -84,6 +84,7 @@ export component topBar inherits Rectangle {
                     mouse-cursor: pointer;
                     clicked => {
                         styles.isDark = !styles.isDark;
+                        styles.set-theme(styles.isDark);
                     }
                 }
             }

@@ -17,6 +17,7 @@ export global styles{
     out property <length> border-radius: 8px;
     out property <easing> easing: ease-out-circ;
     in-out property <bool> isDark: true;
+    callback set-theme(bool);
 
     out property <mTheme> theme: isDark ? {
         background: #191919,
