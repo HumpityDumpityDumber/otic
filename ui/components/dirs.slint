@@ -24,24 +24,49 @@ export component dirs inherits HorizontalLayout {
                 }
             }
 
-            Rectangle {
-                background: styles.theme.container.background;
-                border-radius: styles.border-radius;
-                horizontal-stretch: 1;
-                height: 32px;
+            HorizontalLayout {
+                spacing: styles.margin;
 
-                area := TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => {
-                        DirsState.add-directory();
+                Rectangle {
+                    background: styles.theme.container.background;
+                    border-radius: styles.border-radius;
+                    horizontal-stretch: 1;
+                    height: 32px;
+
+                    area := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            DirsState.add-directory();
+                        }
+                    }
+
+                    Image {
+                        source: @image-url("../assets/icons/add_dir.svg");
+                        width: 22px;
+                        height: 22px;
+                        colorize: styles.theme.container.text;
                     }
                 }
 
-                Image {
-                    source: @image-url("../assets/icons/add_dir.svg");
-                    width: 22px;
-                    height: 22px;
-                    colorize: styles.theme.container.text;
+                Rectangle {
+                    background: styles.theme.container.background;
+                    border-radius: styles.border-radius;
+                    horizontal-stretch: 1;
+                    height: 32px;
+
+                    rArea := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            DirsState.rl-dirs();
+                        }
+                    }
+
+                    Image {
+                        source: @image-url("../assets/icons/reload.svg");
+                        width: 22px;
+                        height: 22px;
+                        colorize: styles.theme.container.text;
+                    }
                 }
             }
 

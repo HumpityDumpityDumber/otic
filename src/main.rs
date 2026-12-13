@@ -223,6 +223,17 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    main_window.global::<DirsState>().on_rl_dirs({
+        let library = library.clone();
+        let tracks_thing = tracks_thing.clone();
+
+        move || {
+            let all_dirs = dir::list_dirs().unwrap_or_default();
+            let new_tracks = library.borrow_mut().scan_all(&all_dirs);
+            tracks_thing.set_vec(new_tracks);
+        }
+    });
+
     // window controls
 
     let window_state = main_window.global::<WindowState>();
