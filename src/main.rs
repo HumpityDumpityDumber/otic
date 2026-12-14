@@ -12,13 +12,8 @@ mod dir;
 mod librarynew;
 mod player;
 
-fn play_at(
-    window: &MainWindow,
-    tracks: &VecModel<Track>,
-    player: &mut player::Player,
-    index: usize,
-) {
-    let Some(track) = tracks.row_data(index) else {
+fn play_at(window: &MainWindow, player: &mut player::Player, index: usize) {
+    let Some(track) = window.global::<PlayerState>().get_tracks().row_data(index) else {
         return;
     };
 
@@ -42,26 +37,18 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let init_dirs = dir::list_dirs().unwrap_or_default();
 
-    let tracks_thing: Rc<VecModel<Track>> = Rc::new(VecModel::default());
-
     let mut library = Library::open().expect("fuck");
     library.scan_all(&init_dirs, weak_window.clone());
 
     main_window.global::<PlayerState>().on_select_track({
         let weak_window = weak_window.clone();
-        let tracks_thing = tracks_thing.clone();
         let player = player.clone();
 
         move |index| {
             let Some(window) = weak_window.upgrade() else {
                 return;
             };
-            play_at(
-                &window,
-                &tracks_thing,
-                &mut player.borrow_mut(),
-                index as usize,
-            );
+            play_at(&window, &mut player.borrow_mut(), index as usize);
         }
     });
 
@@ -91,7 +78,6 @@ fn main() -> Result<(), slint::PlatformError> {
 
     main_window.global::<PlayerState>().on_next({
         let weak_window = weak_window.clone();
-        let tracks_thing = tracks_thing.clone();
         let player = player.clone();
 
         move || {
@@ -100,13 +86,10 @@ fn main() -> Result<(), slint::PlatformError> {
             };
             let next = window.global::<PlayerState>().get_selected_index() + 1;
 
-            if next >= 0 && (next as usize) < tracks_thing.row_count() {
-                play_at(
-                    &window,
-                    &tracks_thing,
-                    &mut player.borrow_mut(),
-                    next as usize,
-                );
+            if next >= 0
+                && (next as usize) < window.global::<PlayerState>().get_tracks().row_count()
+            {
+                play_at(&window, &mut player.borrow_mut(), next as usize);
             } else {
                 player.borrow_mut().current = None;
                 window.global::<PlayerState>().set_playing(false);
@@ -117,7 +100,6 @@ fn main() -> Result<(), slint::PlatformError> {
 
     main_window.global::<PlayerState>().on_previous({
         let weak_window = weak_window.clone();
-        let tracks_thing = tracks_thing.clone();
         let player = player.clone();
 
         move || {
@@ -127,12 +109,7 @@ fn main() -> Result<(), slint::PlatformError> {
             let prev = window.global::<PlayerState>().get_selected_index() - 1;
 
             if prev >= 0 {
-                play_at(
-                    &window,
-                    &tracks_thing,
-                    &mut player.borrow_mut(),
-                    prev as usize,
-                );
+                play_at(&window, &mut player.borrow_mut(), prev as usize);
             }
         }
     });
